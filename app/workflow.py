@@ -5,6 +5,7 @@ from typing_extensions import NotRequired, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from app.chat import generate_text
+from app.config import settings
 from app.retrieval import retrieve
 
 
@@ -87,7 +88,10 @@ Question:
 {state["question"]}
 """
 
-    answer = generate_text(prompt, max_output_tokens=500)
+    answer = generate_text(
+        prompt,
+        max_output_tokens=settings.ask_max_output_tokens,
+    )
 
     cited_numbers = {
         int(number)

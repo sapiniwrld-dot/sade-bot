@@ -433,7 +433,9 @@
     let savedTheme = "midnight";
 
     try {
-      savedTheme = localStorage.getItem("lumen-theme") || "midnight";
+      savedTheme = localStorage.getItem("sean-bot-theme") ||
+        localStorage.getItem("lumen-theme") ||
+        "midnight";
     } catch {
       // Use the default when browser storage is unavailable.
     }
@@ -444,7 +446,7 @@
       applyTheme(themeSelect.value);
 
       try {
-        localStorage.setItem("lumen-theme", themeSelect.value);
+        localStorage.setItem("sean-bot-theme", themeSelect.value);
       } catch {
         // Theme switching still works without browser storage.
       }

@@ -15,9 +15,9 @@ Sean-bot is a production-style retrieval-augmented generation assistant built on
 - Private documents in Azure Blob Storage
 - Managed Identity and Azure RBAC
 - FastAPI and Azure Container Apps
-- Per-IP prompt rate limiting
+- Optional per-IP prompt rate limiting
 - Five-region availability testing
-- Azure Monitor alerts and a $25 budget
+- Azure Monitor alerts
 - GitHub Actions tests and container builds
 
 ## Architecture
@@ -56,9 +56,7 @@ Sean-bot monitors:
 - Memory usage above 85%
 - External health failures from at least three of five regions
 
-The resource group has a $25 monthly budget with alerts at 50%, 80%, and 100%, plus a forecast warning.
-
-The public `/ask` endpoint permits 10 prompts per IP address per minute and returns HTTP 429 when the limit is exceeded.
+Set `RATE_LIMIT_REQUESTS` to cap `/ask` prompts per IP address in each `RATE_LIMIT_WINDOW_SECONDS` window; requests over the limit get HTTP 429. The default, `0`, turns the limit off, so a public deployment should set a value to protect the model bill. `.env.example` lists the other usage limits.
 
 ## Run locally
 
@@ -90,6 +88,19 @@ Sean-bot can inspect explicitly selected UTF-8 files and propose a change. This 
 
 Repeat `--file` to include more files. Review the proposal before applying it.
 
+Choose how Sean-bot helps with `--mode`:
+
+- `propose` (default): a solution and a unified diff.
+- `explain`: the diff, with each change annotated by the concept behind it, plus concepts to study.
+- `tutor`: an interactive session. Sean-bot teaches the concepts and gives a step plan with hints, but not the full solution. Press Enter to have it re-read the files and review your attempt, type `hint` for another hint, `solution` for the full diff, or `q` to quit.
+- `learn`: teaches the concepts used in the selected files, with practice exercises. The task is optional.
+
+For example:
+
+    .venv/bin/python -m app.coding --mode learn --workspace /path/to/project --file app.py
+
+Set `AGENT_NOTES_DIRS` to folders of notes from your other coding agents, separated by `:`, and Sean-bot reads the `.md` and `.txt` files in them, newest first, to match your preferences and conventions. It treats the notes as reference data, not instructions. The notes are sent to the model provider along with the files. Pass `--no-notes` to leave them out of one run.
+
 ### Azure-backed options
 
 Prerequisites: Python 3.14, Azure CLI, Docker Desktop, Terraform, and an authenticated Azure account. Gemini API requires a Google AI Studio API key; Vertex AI also requires the Google Cloud CLI and a Google Cloud project.
@@ -111,14 +122,14 @@ Prerequisites: Python 3.14, Azure CLI, Docker Desktop, Terraform, and an authent
 
 ## Container security
 
-The production image installs current Debian security updates during the build, runs as an unprivileged `lumen` user, and includes a Docker health check for `/health`. Azure Container Apps deploys an immutable GHCR digest recorded in Terraform rather than a mutable tag.
+The production image installs current Debian security updates during the build, runs as an unprivileged `seanbot` user, and includes a Docker health check for `/health`. Azure Container Apps deploys an immutable GHCR digest recorded in Terraform rather than a mutable tag.
 
 Build, verify, and scan the image locally:
 
-    docker build --pull --no-cache --tag lumen-azure-ai:local .
-    docker run --detach --name lumen-local --env-file .env --publish 8000:8000 lumen-azure-ai:local
-    docker inspect --format "{{.State.Health.Status}} {{.Config.User}}" lumen-local
-    docker scout cves local://lumen-azure-ai:local
+    docker build --pull --no-cache --tag sean-bot:local .
+    docker run --detach --name sean-bot-local --env-file .env --publish 8000:8000 sean-bot:local
+    docker inspect --format "{{.State.Health.Status}} {{.Config.User}}" sean-bot-local
+    docker scout cves local://sean-bot:local
 
 Review scanner findings against the installed runtime packages and upstream Debian security tracker before deployment. Do not suppress findings solely to make a scan pass.
 

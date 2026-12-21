@@ -108,6 +108,25 @@ def load_sections() -> list[dict]:
             }
         )
 
+    it_path = Path("data/it-windows11-signin.txt")
+    it_text = it_path.read_text(encoding="utf-8").strip()
+    it_title = it_text.splitlines()[0]
+
+    embedding = client.embeddings.create(
+        model=settings.embedding_deployment,
+        input=it_text,
+    ).data[0].embedding
+
+    documents.append(
+        {
+            "id": "it-windows11-signin",
+            "title": it_title,
+            "content": it_text,
+            "source": it_path.name,
+            "content_vector": embedding,
+        }
+    )
+
     return documents
 
 

@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from fastapi.testclient import TestClient
 
 from app.chat import active_chat_model
@@ -58,6 +60,10 @@ def test_ask_returns_grounded_response(monkeypatch) -> None:
 
 
 def test_ask_rate_limit(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "app.main.settings",
+        replace(settings, rate_limit_requests=10, rate_limit_window_seconds=60),
+    )
     fake_result = {
         "answer": "Test response.",
         "citations": [],
@@ -89,5 +95,31 @@ def test_ask_rate_limit(monkeypatch) -> None:
         assert blocked.status_code == 429
         assert "Retry-After" in blocked.headers
         assert blocked.json()["detail"].startswith("Too many prompts")
+    finally:
+        _request_history.clear()
+
+
+def test_ask_rate_limit_off_when_zero(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "app.main.settings",
+        replace(settings, rate_limit_requests=0),
+    )
+    monkeypatch.setattr(
+        "app.main.answer_with_sources",
+        lambda question: {"answer": "Test response.", "citations": []},
+    )
+
+    client = TestClient(app)
+    headers = {"x-forwarded-for": "203.0.113.11"}
+    _request_history.clear()
+
+    try:
+        for _ in range(15):
+            response = client.post(
+                "/ask",
+                json={"question": "Hello"},
+                headers=headers,
+            )
+            assert response.status_code == 200
     finally:
         _request_history.clear()

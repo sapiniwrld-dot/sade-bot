@@ -13,15 +13,15 @@ COPY requirements.txt .
 RUN python -m pip install --no-cache-dir --upgrade pip \
     && python -m pip install --no-cache-dir -r requirements.txt
 
-RUN groupadd --gid 10001 lumen \
-    && useradd --uid 10001 --gid lumen --no-create-home lumen
+RUN groupadd --gid 10001 seanbot \
+    && useradd --uid 10001 --gid seanbot --no-create-home seanbot
 
-COPY --chown=lumen:lumen app ./app
-COPY --chown=lumen:lumen data ./data
+COPY --chown=seanbot:seanbot app ./app
+COPY --chown=seanbot:seanbot data ./data
 
 EXPOSE 8000
 
-USER lumen
+USER seanbot
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]

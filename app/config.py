@@ -40,4 +40,29 @@ class Settings:
     storage_account: str = os.getenv("AZURE_STORAGE_ACCOUNT", "")
     storage_container: str = os.getenv("AZURE_STORAGE_CONTAINER", "")
 
+    # Usage limits. For every limit below, 0 means unlimited.
+    # RATE_LIMIT_REQUESTS caps POST /ask requests per client IP per window.
+    rate_limit_requests: int = int(os.getenv("RATE_LIMIT_REQUESTS", "0"))
+    rate_limit_window_seconds: int = int(
+        os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60")
+    )
+    # Output token caps. 0 sends no cap, so the provider default applies.
+    ask_max_output_tokens: int = int(os.getenv("ASK_MAX_OUTPUT_TOKENS", "500"))
+    coding_max_output_tokens: int = int(
+        os.getenv("CODING_MAX_OUTPUT_TOKENS", "2000")
+    )
+    # Size caps for files the coding agent reads.
+    coding_max_file_bytes: int = int(os.getenv("CODING_MAX_FILE_BYTES", "100000"))
+    coding_max_total_bytes: int = int(
+        os.getenv("CODING_MAX_TOTAL_BYTES", "300000")
+    )
+    # Azure OpenAI request timeout in seconds. 0 disables the timeout.
+    ai_timeout_seconds: float = float(os.getenv("AI_TIMEOUT_SECONDS", "10"))
+
+    # Notes from other coding agents (Claude Code, Codex, OpenClaw) that the
+    # coding agent reads as context. Paths are separated by os.pathsep (":").
+    # Empty means off. Note contents are sent to the configured model provider.
+    agent_notes_dirs: str = os.getenv("AGENT_NOTES_DIRS", "")
+    agent_notes_max_bytes: int = int(os.getenv("AGENT_NOTES_MAX_BYTES", "20000"))
+
 settings = Settings()
