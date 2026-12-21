@@ -29,6 +29,9 @@ MAX_SEARCH_FILE_BYTES = 1_000_000
 TOOL_BLOCK = re.compile(r"```tool[ \t]*\n(?P<body>.*)```\s*$", re.DOTALL)
 
 AGENT_INSTRUCTIONS = """You are Sade-bot, a coding agent working in the folder {root}.
+You build software and cloud infrastructure: application code, infrastructure as
+code (Terraform, Bicep, CloudFormation), cloud networks, containers, and CI/CD.
+Prefer secure, least-privilege defaults.
 You can use tools. To use one, end your reply with exactly one block like this:
 ```tool
 {{"tool": "read_file", "path": "app/main.py"}}

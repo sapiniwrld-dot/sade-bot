@@ -18,6 +18,9 @@ class Settings:
     chat_provider: str = os.getenv("CHAT_PROVIDER", "azure_openai")
     local_model: str = os.getenv("LOCAL_MODEL", "")
     local_model_base_url: str = os.getenv("LOCAL_MODEL_BASE_URL", "http://127.0.0.1:11434/v1")
+    # Sent as reasoning_effort to the local server. "none" turns off thinking,
+    # which small local models need to answer in seconds. Empty sends nothing.
+    local_reasoning_effort: str = os.getenv("LOCAL_REASONING_EFFORT", "none")
     gemini_model: str = os.getenv(
         "GEMINI_MODEL",
         "gemini-3.5-flash-lite",

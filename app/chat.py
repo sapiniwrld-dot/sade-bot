@@ -92,6 +92,8 @@ def generate_text(prompt: str, *, max_output_tokens: int | None) -> str:
     if provider == "local":
         local_client = OpenAI(base_url=settings.local_model_base_url, api_key="local")
         local_kwargs = {} if cap is None else {"max_tokens": cap}
+        if settings.local_reasoning_effort:
+            local_kwargs["reasoning_effort"] = settings.local_reasoning_effort
         response = local_client.chat.completions.create(
             model=model, messages=[{"role": "user", "content": prompt}],
             **local_kwargs,

@@ -113,12 +113,21 @@ def test_generate_text_with_vertex_ai(monkeypatch) -> None:
 def test_generate_text_with_local_model(monkeypatch) -> None:
     create = Mock(return_value=SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=" Local answer "))]))
     constructor = Mock(return_value=SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create))))
-    monkeypatch.setattr(chat, "settings", SimpleNamespace(chat_provider="local", local_model="test-model", local_model_base_url="http://localhost:11434/v1"))
+    monkeypatch.setattr(chat, "settings", SimpleNamespace(chat_provider="local", local_model="test-model", local_model_base_url="http://localhost:11434/v1", local_reasoning_effort=""))
     monkeypatch.setattr(chat, "OpenAI", constructor)
 
     assert chat.generate_text("Hello", max_output_tokens=100) == "Local answer"
     constructor.assert_called_once_with(base_url="http://localhost:11434/v1", api_key="local")
     create.assert_called_once_with(model="test-model", messages=[{"role": "user", "content": "Hello"}], max_tokens=100)
+
+
+def test_local_model_sends_reasoning_effort_when_set(monkeypatch) -> None:
+    for effort, expected in (("none", {"reasoning_effort": "none"}), ("", {})):
+        create = Mock(return_value=SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="ok"))]))
+        monkeypatch.setattr(chat, "settings", SimpleNamespace(chat_provider="local", local_model="m", local_model_base_url="http://x/v1", local_reasoning_effort=effort))
+        monkeypatch.setattr(chat, "OpenAI", Mock(return_value=SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))))
+        chat.generate_text("Hi", max_output_tokens=None)
+        assert create.call_args.kwargs == {"model": "m", "messages": [{"role": "user", "content": "Hi"}], **expected}
 
 
 def test_local_model_requires_name(monkeypatch) -> None:
@@ -133,7 +142,7 @@ def test_generate_text_sends_no_cap_when_zero_or_none(monkeypatch) -> None:
 
     for cap in (0, -1, None):
         local_create = Mock(return_value=SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="Local"))]))
-        monkeypatch.setattr(chat, "settings", SimpleNamespace(chat_provider="local", local_model="m", local_model_base_url="http://x/v1"))
+        monkeypatch.setattr(chat, "settings", SimpleNamespace(chat_provider="local", local_model="m", local_model_base_url="http://x/v1", local_reasoning_effort=""))
         monkeypatch.setattr(chat, "OpenAI", Mock(return_value=SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=local_create)))))
         assert chat.generate_text("Hi", max_output_tokens=cap) == "Local"
         assert "max_tokens" not in local_create.call_args.kwargs
