@@ -1,6 +1,6 @@
 # Sade-bot — Day & Knowledge Copilot
 
-[![CI](https://github.com/sapiniwrld-dot/lumen-azure-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/sapiniwrld-dot/lumen-azure-ai/actions/workflows/ci.yml)
+[![CI](https://github.com/sapiniwrld-dot/sade-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/sapiniwrld-dot/sade-bot/actions/workflows/ci.yml)
 
 Sade-bot is a production-style retrieval-augmented generation assistant built on Azure. It answers general questions, helps users plan their day, and grounds support-policy answers in indexed documents with citations.
 
