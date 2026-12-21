@@ -1,8 +1,8 @@
-# Sean-bot — Day & Knowledge Copilot
+# Sade-bot — Day & Knowledge Copilot
 
 [![CI](https://github.com/sapiniwrld-dot/lumen-azure-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/sapiniwrld-dot/lumen-azure-ai/actions/workflows/ci.yml)
 
-Sean-bot is a production-style retrieval-augmented generation assistant built on Azure. It answers general questions, helps users plan their day, and grounds support-policy answers in indexed documents with citations.
+Sade-bot is a production-style retrieval-augmented generation assistant built on Azure. It answers general questions, helps users plan their day, and grounds support-policy answers in indexed documents with citations.
 
 **[Try the live application](https://ca-lumen-dev-web.thankfulsea-81ba702c.eastus2.azurecontainerapps.io)**
 
@@ -48,7 +48,7 @@ The graph is compiled once and reused for stateless requests. It preserves the e
 
 ## Reliability and cost controls
 
-Sean-bot monitors:
+Sade-bot monitors:
 
 - HTTP 5xx server errors
 - Responses averaging more than five seconds
@@ -74,7 +74,7 @@ This option runs the web app and searches the `.txt` files in `data/` on your Ma
 
 ### Local model server
 
-Sean-bot can use an OpenAI-compatible model server with the local text-file knowledge base. Start the model server separately, install a compatible model on it, and set `LOCAL_MODEL` to its model name. Then run:
+Sade-bot can use an OpenAI-compatible model server with the local text-file knowledge base. Start the model server separately, install a compatible model on it, and set `LOCAL_MODEL` to its model name. Then run:
 
     CHAT_PROVIDER=local RETRIEVAL_BACKEND=local LOCAL_MODEL=your-model .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
 
@@ -82,24 +82,24 @@ The default model endpoint is `http://127.0.0.1:11434/v1`; set `LOCAL_MODEL_BASE
 
 ### Coding proposals
 
-Sean-bot can inspect explicitly selected UTF-8 files and propose a change. This first coding mode prints a proposal; it does not edit files or run commands. It sends the selected file contents to the configured model provider, so use a local model when the files must stay local. For example:
+Sade-bot can inspect explicitly selected UTF-8 files and propose a change. This first coding mode prints a proposal; it does not edit files or run commands. It sends the selected file contents to the configured model provider, so use a local model when the files must stay local. For example:
 
     CHAT_PROVIDER=local LOCAL_MODEL=your-model .venv/bin/python -m app.coding --workspace /path/to/project --file app.py "Explain and fix the bug"
 
 Repeat `--file` to include more files. Review the proposal before applying it.
 
-Choose how Sean-bot helps with `--mode`:
+Choose how Sade-bot helps with `--mode`:
 
 - `propose` (default): a solution and a unified diff.
 - `explain`: the diff, with each change annotated by the concept behind it, plus concepts to study.
-- `tutor`: an interactive session. Sean-bot teaches the concepts and gives a step plan with hints, but not the full solution. Press Enter to have it re-read the files and review your attempt, type `hint` for another hint, `solution` for the full diff, or `q` to quit.
+- `tutor`: an interactive session. Sade-bot teaches the concepts and gives a step plan with hints, but not the full solution. Press Enter to have it re-read the files and review your attempt, type `hint` for another hint, `solution` for the full diff, or `q` to quit.
 - `learn`: teaches the concepts used in the selected files, with practice exercises. The task is optional.
 
 For example:
 
     .venv/bin/python -m app.coding --mode learn --workspace /path/to/project --file app.py
 
-Set `AGENT_NOTES_DIRS` to folders of notes from your other coding agents, separated by `:`, and Sean-bot reads the `.md` and `.txt` files in them, newest first, to match your preferences and conventions. It treats the notes as reference data, not instructions. The notes are sent to the model provider along with the files. Pass `--no-notes` to leave them out of one run.
+Set `AGENT_NOTES_DIRS` to folders of notes from your other coding agents, separated by `:`, and Sade-bot reads the `.md` and `.txt` files in them, newest first, to match your preferences and conventions. It treats the notes as reference data, not instructions. The notes are sent to the model provider along with the files. Pass `--no-notes` to leave them out of one run.
 
 ### Azure-backed options
 
@@ -122,14 +122,14 @@ Prerequisites: Python 3.14, Azure CLI, Docker Desktop, Terraform, and an authent
 
 ## Container security
 
-The production image installs current Debian security updates during the build, runs as an unprivileged `seanbot` user, and includes a Docker health check for `/health`. Azure Container Apps deploys an immutable GHCR digest recorded in Terraform rather than a mutable tag.
+The production image installs current Debian security updates during the build, runs as an unprivileged `sadebot` user, and includes a Docker health check for `/health`. Azure Container Apps deploys an immutable GHCR digest recorded in Terraform rather than a mutable tag.
 
 Build, verify, and scan the image locally:
 
-    docker build --pull --no-cache --tag sean-bot:local .
-    docker run --detach --name sean-bot-local --env-file .env --publish 8000:8000 sean-bot:local
-    docker inspect --format "{{.State.Health.Status}} {{.Config.User}}" sean-bot-local
-    docker scout cves local://sean-bot:local
+    docker build --pull --no-cache --tag sade-bot:local .
+    docker run --detach --name sade-bot-local --env-file .env --publish 8000:8000 sade-bot:local
+    docker inspect --format "{{.State.Health.Status}} {{.Config.User}}" sade-bot-local
+    docker scout cves local://sade-bot:local
 
 Review scanner findings against the installed runtime packages and upstream Debian security tracker before deployment. Do not suppress findings solely to make a scan pass.
 

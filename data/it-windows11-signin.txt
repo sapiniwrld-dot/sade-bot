@@ -1,5 +1,5 @@
 Windows 11 Work Laptop: Unable to Sign In
-Sample procedure for the Sean-bot project.
+Sample procedure for the Sade-bot project.
 
 Ask First
 Ask for the exact error message, whether the user is using a password or PIN, whether they recently changed their password, and whether they are remote or in the office. Never request passwords, PINs, MFA codes, or recovery keys.

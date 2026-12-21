@@ -103,7 +103,7 @@ def test_tutor_loop_rereads_files_and_handles_commands(tmp_path):
     assert 'Review it' in prompts[1] and 'second attempt' in prompts[1]
     assert 'another hint' in prompts[2]
     assert 'full solution' in prompts[3] and 'unified diff' in prompts[3]
-    assert 'Sean-bot: reply 1' in prompts[1]
+    assert 'Sade-bot: reply 1' in prompts[1]
     assert output.count(coding.TUTOR_HELP) == 5
 
 

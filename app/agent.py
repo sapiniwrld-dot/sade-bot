@@ -1,4 +1,4 @@
-"""Sean-bot's coding agent: it reads, searches, and edits files in one folder
+"""Sade-bot's coding agent: it reads, searches, and edits files in one folder
 and runs commands there. Every edit and every command needs the user's
 approval first.
 
@@ -28,7 +28,7 @@ MAX_SEARCH_FILE_BYTES = 1_000_000
 
 TOOL_BLOCK = re.compile(r"```tool[ \t]*\n(?P<body>.*)```\s*$", re.DOTALL)
 
-AGENT_INSTRUCTIONS = """You are Sean-bot, a coding agent working in the folder {root}.
+AGENT_INSTRUCTIONS = """You are Sade-bot, a coding agent working in the folder {root}.
 You can use tools. To use one, end your reply with exactly one block like this:
 ```tool
 {{"tool": "read_file", "path": "app/main.py"}}
@@ -120,7 +120,7 @@ def _list_files(root: Path, args: dict) -> str:
 
 def _read_text(path: Path) -> str:
     if _is_secret(path):
-        raise ToolError(f"Sean-bot does not read secret files: {path.name}")
+        raise ToolError(f"Sade-bot does not read secret files: {path.name}")
     limit = settings.coding_max_file_bytes
     if limit > 0 and path.stat().st_size > limit:
         raise ToolError(f"File is larger than CODING_MAX_FILE_BYTES ({limit})")
@@ -177,9 +177,9 @@ def _diff(path: Path, root: Path, before: str, after: str) -> str:
 def _writable(root: Path, name: str) -> Path:
     path = _inside(root, name, must_exist=False)
     if ".git" in path.relative_to(root).parts:
-        raise ToolError("Sean-bot does not write inside .git")
+        raise ToolError("Sade-bot does not write inside .git")
     if _is_secret(path):
-        raise ToolError(f"Sean-bot does not write secret files: {path.name}")
+        raise ToolError(f"Sade-bot does not write secret files: {path.name}")
     return path
 
 
@@ -270,7 +270,7 @@ def build_agent_prompt(session: AgentSession) -> str:
     return (
         AGENT_INSTRUCTIONS.format(root=session.root, timeout=COMMAND_TIMEOUT_SECONDS)
         + "\n\n" + _notes_block(session.notes)
-        + f"Conversation so far:\n\n{transcript}\n\nSean-bot:"
+        + f"Conversation so far:\n\n{transcript}\n\nSade-bot:"
     )
 
 
@@ -287,7 +287,7 @@ def run_agent_turn(
     session.add("User", message)
     for _ in range(MAX_STEPS):
         reply = generate(build_agent_prompt(session))
-        session.add("Sean-bot", reply)
+        session.add("Sade-bot", reply)
         try:
             text, request = parse_reply(reply)
         except ToolError as exc:
@@ -306,5 +306,5 @@ def run_agent_turn(
         except (ToolError, OSError) as exc:
             session.add(f"Tool error ({label})", str(exc))
     stop = f"Stopped after {MAX_STEPS} steps without finishing. Tell me how to continue."
-    session.add("Sean-bot", stop)
+    session.add("Sade-bot", stop)
     return stop

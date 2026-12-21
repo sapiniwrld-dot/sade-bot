@@ -1,4 +1,4 @@
-"""Sean-bot in the terminal: run `sean-bot` in any folder to chat, get coding
+"""Sade-bot in the terminal: run `sade-bot` in any folder to chat, get coding
 help on selected files, or let the agent work in that folder with approval."""
 import argparse
 import os
@@ -25,7 +25,7 @@ CHAT_HISTORY_TURNS = 6
 
 HELP = """Commands:
   /chat                 chat, plan your day, ask the knowledge base (default)
-  /agent                let Sean-bot read, edit, and run commands here, with approval
+  /agent                let Sade-bot read, edit, and run commands here, with approval
   /mode <name>          chat, agent, propose, explain, tutor, or learn
   /file <path> [...]    add files for propose, explain, tutor, and learn
   /drop <path>|all      remove files
@@ -38,7 +38,7 @@ HELP = """Commands:
 def _history_block(history: deque) -> str:
     if not history:
         return ""
-    turns = "\n\n".join(f"User: {user}\nSean-bot: {reply}" for user, reply in history)
+    turns = "\n\n".join(f"User: {user}\nSade-bot: {reply}" for user, reply in history)
     return f"Earlier conversation (for context only):\n{turns}\n\n"
 
 
@@ -113,7 +113,7 @@ class Repl:
             return
         self.mode = mode
         notice = {
-            "agent": "Agent mode: Sean-bot can read files here, and asks before each edit or command.",
+            "agent": "Agent mode: Sade-bot can read files here, and asks before each edit or command.",
             "chat": "Chat mode.",
         }.get(mode, f"{mode.capitalize()} mode on: {', '.join(self.files) or 'no files yet; add some with /file'}.")
         self.output(notice)
@@ -167,7 +167,7 @@ class Repl:
         except KeyboardInterrupt:
             self.output("(stopped)")
         except Exception as exc:  # keep the session alive on provider errors
-            self.output(f"Sean-bot: {type(exc).__name__}: {exc}")
+            self.output(f"Sade-bot: {type(exc).__name__}: {exc}")
         return True
 
     def run(self) -> None:
@@ -175,7 +175,7 @@ class Repl:
             model = f"{settings.chat_provider}/{active_chat_model()}"
         except Exception as exc:
             model = f"{settings.chat_provider} (not configured: {exc})"
-        self.output(f"Sean-bot · {model} · {self.workspace}")
+        self.output(f"Sade-bot · {model} · {self.workspace}")
         self.output(f"Mode: {self.mode}. Type /help for commands, /exit to quit.")
         while True:
             try:
@@ -192,8 +192,8 @@ class Repl:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
-        prog="sean-bot",
-        description="Chat with Sean-bot, get coding help, or let it work in this folder.",
+        prog="sade-bot",
+        description="Chat with Sade-bot, get coding help, or let it work in this folder.",
     )
     parser.add_argument("--mode", choices=MODES, default="chat")
     parser.add_argument("--file", action="append", default=[], help="File for the coding modes; repeat to add more")
@@ -212,7 +212,7 @@ def main(argv: list[str] | None = None) -> None:
         try:
             print(repl.ask(" ".join(args.message)))
         except Exception as exc:
-            sys.exit(f"Sean-bot: {type(exc).__name__}: {exc}")
+            sys.exit(f"Sade-bot: {type(exc).__name__}: {exc}")
         return
     repl.run()
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sean-bot Support Copilot</title>
+  <title>Sade-bot Support Copilot</title>
   <style>
     :root {
       color-scheme: dark;
@@ -277,7 +277,7 @@
   <header>
     <div class="brand">
       <span class="logo">L</span>
-      <span>Sean-bot</span>
+      <span>Sade-bot</span>
     </div>
     <div class="header-controls">
   <label for="theme-select">Appearance</label>
@@ -294,15 +294,15 @@
       <div class="eyebrow">AI DAY & KNOWLEDGE COPILOT</div>
       <h1>Plan your day. Ask anything.</h1>
       <p>
-        Ask a support-policy question. Sean-bot searches the knowledge
+        Ask a support-policy question. Sade-bot searches the knowledge
         base and returns a grounded answer with citations.
       </p>
     </section>
 
     <div class="safety-notice">
       <strong>Safety &amp; information notice:</strong>
-      Sean-bot refuses requests involving weapons, explosives, violence,
-      illegal activity, or self-harm. Sean-bot is not currently connected
+      Sade-bot refuses requests involving weapons, explosives, violence,
+      illegal activity, or self-harm. Sade-bot is not currently connected
       to live news, so news answers may be outdated. Verify current
       events with reputable sources.
     </div>
@@ -316,7 +316,7 @@
     <section class="chat">
       <div id="messages">
         <div class="message assistant">
-          <span class="label">SEAN-BOT</span>
+          <span class="label">SADE-BOT</span>
           Hello! Ask me about returns, damaged orders, delivery
           delays, or account security.
         </div>
@@ -329,7 +329,7 @@
           required
           minlength="1"
         ></textarea>
-        <button id="send" type="submit">Ask Sean-bot</button>
+        <button id="send" type="submit">Ask Sade-bot</button>
       </form>
     </section>
   </main>
@@ -346,7 +346,7 @@
 
       const label = document.createElement("span");
       label.className = "label";
-      label.textContent = type === "user" ? "YOU" : "SEAN-BOT";
+      label.textContent = type === "user" ? "YOU" : "SADE-BOT";
       element.appendChild(label);
 
       const content = document.createElement("div");
@@ -373,7 +373,7 @@
       return element;
     }
 
-    async function askSeanBot(text) {
+    async function askSadeBot(text) {
       addMessage("user", text);
       const loading = addMessage("assistant", "Searching the knowledge base...");
       send.disabled = true;
@@ -409,7 +409,7 @@
       const text = question.value.trim();
       if (!text) return;
       question.value = "";
-      askSeanBot(text);
+      askSadeBot(text);
     });
 
     document.querySelectorAll(".example").forEach(button => {
@@ -433,7 +433,8 @@
     let savedTheme = "midnight";
 
     try {
-      savedTheme = localStorage.getItem("sean-bot-theme") ||
+      savedTheme = localStorage.getItem("sade-bot-theme") ||
+        localStorage.getItem("sean-bot-theme") ||
         localStorage.getItem("lumen-theme") ||
         "midnight";
     } catch {
@@ -446,7 +447,7 @@
       applyTheme(themeSelect.value);
 
       try {
-        localStorage.setItem("sean-bot-theme", themeSelect.value);
+        localStorage.setItem("sade-bot-theme", themeSelect.value);
       } catch {
         // Theme switching still works without browser storage.
       }

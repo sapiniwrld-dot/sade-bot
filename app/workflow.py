@@ -74,7 +74,7 @@ def retrieval_agent(state: WorkflowState) -> RetrievalUpdate:
 def response_agent(state: WorkflowState) -> WorkflowOutput:
     """Generate a grounded answer and format its source citations."""
     prompt = f"""
-You are Sean-bot, a customer-support assistant.
+You are Sade-bot, a customer-support assistant.
 
 Answer only from the supplied knowledge-base context.
 Cite supporting passages with references such as [1].

@@ -11,7 +11,7 @@ from app.config import settings
 from app.rag import answer_with_sources
 
 app = FastAPI(
-    title="Sean-bot Day & Knowledge Copilot",
+    title="Sade-bot Day & Knowledge Copilot",
     description="Terraform-managed AI assistant running on Azure",
     version="1.0.0",
 )
