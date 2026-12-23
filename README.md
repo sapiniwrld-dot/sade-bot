@@ -17,7 +17,7 @@ Sade-bot is a production-style retrieval-augmented generation assistant built on
 - FastAPI and Azure Container Apps
 - Optional per-IP prompt rate limiting
 - Five-region availability testing
-- Azure Monitor alerts
+- Azure Monitor alerts and a $25 budget
 - GitHub Actions tests and container builds
 
 ## Architecture
@@ -55,6 +55,8 @@ Sade-bot monitors:
 - Container restarts
 - Memory usage above 85%
 - External health failures from at least three of five regions
+
+The resource group has a $25 monthly budget with alerts at 50%, 80%, and 100%, plus a forecast warning.
 
 Set `RATE_LIMIT_REQUESTS` to cap `/ask` prompts per IP address in each `RATE_LIMIT_WINDOW_SECONDS` window; requests over the limit get HTTP 429. The default, `0`, turns the limit off, so a public deployment should set a value to protect the model bill. `.env.example` lists the other usage limits.
 
