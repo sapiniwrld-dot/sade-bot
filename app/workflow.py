@@ -5,6 +5,7 @@ from typing_extensions import NotRequired, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from app.chat import generate_text
+from app.config import settings
 from app.retrieval import retrieve
 
 
@@ -73,7 +74,7 @@ def retrieval_agent(state: WorkflowState) -> RetrievalUpdate:
 def response_agent(state: WorkflowState) -> WorkflowOutput:
     """Generate a grounded answer and format its source citations."""
     prompt = f"""
-You are Sean-bot, a customer-support assistant.
+You are Sade-bot, a customer-support assistant.
 
 Answer only from the supplied knowledge-base context.
 Cite supporting passages with references such as [1].
@@ -87,7 +88,10 @@ Question:
 {state["question"]}
 """
 
-    answer = generate_text(prompt, max_output_tokens=500)
+    answer = generate_text(
+        prompt,
+        max_output_tokens=settings.ask_max_output_tokens,
+    )
 
     cited_numbers = {
         int(number)

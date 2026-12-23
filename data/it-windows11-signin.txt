@@ -1,0 +1,22 @@
+Windows 11 Work Laptop: Unable to Sign In
+Sample procedure for the Sade-bot project.
+
+Ask First
+Ask for the exact error message, whether the user is using a password or PIN, whether they recently changed their password, and whether they are remote or in the office. Never request passwords, PINs, MFA codes, or recovery keys.
+
+Initial Troubleshooting
+Give one step at a time and ask for the result before continuing.
+1. Check Caps Lock and the keyboard layout.
+2. Confirm an internet connection using the sign-in screen's network icon.
+3. If a PIN fails, select Sign-in options and try the work-account password, if available.
+4. Record the result and exact error before suggesting another step.
+
+Escalation
+If the account is locked, credentials are rejected, or BitLocker recovery appears, refer the user to IT through ServiceNow using another accessible device. Do not suggest bypassing security or resetting the PC.
+
+Ticket Details
+Record the error, device asset tag, remote or office location, when the issue started, and steps attempted. Never include passwords, PINs, MFA codes, or recovery keys.
+
+Feedback
+Ask: Can you sign in now?
+Record the outcome as resolved, still blocked, or guidance unclear.

@@ -16,7 +16,11 @@ token_provider = get_bearer_token_provider(
 client = OpenAI(
     base_url=f"{settings.openai_endpoint.rstrip('/')}/openai/v1/",
     api_key=token_provider,
-    timeout=10.0,
+    timeout=(
+        settings.ai_timeout_seconds
+        if settings.ai_timeout_seconds > 0
+        else None
+    ),
     max_retries=0,
 ) if settings.openai_endpoint else None
 

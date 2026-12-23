@@ -4,4 +4,3 @@ search_location       = "centralus"
 project_name          = "lumen"
 environment           = "dev"
 alert_email           = "you@example.com"
-monthly_budget_amount = 25

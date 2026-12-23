@@ -49,9 +49,9 @@ def active_chat_model() -> str:
     return settings.gemini_model
 
 
-@lru_cache(maxsize=1)
-def _gemini_client() -> genai.Client:
-    provider = _chat_provider()
+@lru_cache(maxsize=2)
+def _gemini_client(provider_override: str | None = None) -> genai.Client:
+    provider = provider_override or _chat_provider()
 
     if provider == "gemini_api":
         if not settings.gemini_api_key:
@@ -77,31 +77,60 @@ def _gemini_client() -> genai.Client:
     )
 
 
-def generate_text(prompt: str, *, max_output_tokens: int) -> str:
+def _token_cap(max_output_tokens: int | None) -> int | None:
+    """Return None, meaning no cap, when the limit is unset or <= 0."""
+    if max_output_tokens is None or max_output_tokens <= 0:
+        return None
+    return max_output_tokens
+
+
+def generate_text(prompt: str, *, max_output_tokens: int | None) -> str:
     provider = _chat_provider()
     model = active_chat_model()
+    cap = _token_cap(max_output_tokens)
 
     if provider == "local":
         local_client = OpenAI(base_url=settings.local_model_base_url, api_key="local")
+        local_kwargs = {} if cap is None else {"max_tokens": cap}
+        if settings.local_reasoning_effort:
+            local_kwargs["reasoning_effort"] = settings.local_reasoning_effort
         response = local_client.chat.completions.create(
             model=model, messages=[{"role": "user", "content": prompt}],
-            max_tokens=max_output_tokens,
+            **local_kwargs,
         )
         text = response.choices[0].message.content
     elif provider == "azure_openai":
-        response = azure_client.responses.create(
-            model=model,
-            input=prompt,
-            reasoning={"effort": "low"},
-            max_output_tokens=max_output_tokens,
-        )
-        text = response.output_text
+        try:
+            azure_kwargs = {} if cap is None else {"max_output_tokens": cap}
+            response = azure_client.responses.create(
+                model=model,
+                input=prompt,
+                reasoning={"effort": "low"},
+                **azure_kwargs,
+            )
+            text = response.output_text
+            if not text or not text.strip():
+                raise RuntimeError("Azure OpenAI returned an empty response")
+        except Exception:
+            if not settings.gemini_api_key or not settings.gemini_model:
+                raise
+            response = _gemini_client("gemini_api").models.generate_content(
+                model=settings.gemini_model,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    max_output_tokens=cap,
+                    automatic_function_calling=types.AutomaticFunctionCallingConfig(
+                        disable=True
+                    ),
+                ),
+            )
+            text = response.text
     else:
         response = _gemini_client().models.generate_content(
             model=model,
             contents=prompt,
             config=types.GenerateContentConfig(
-                max_output_tokens=max_output_tokens,
+                max_output_tokens=cap,
                 automatic_function_calling=(
                     types.AutomaticFunctionCallingConfig(
                         disable=True,

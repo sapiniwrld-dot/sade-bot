@@ -1,4 +1,4 @@
-Lumen Support Handbook
+Sade-bot Support Handbook
 
 Damaged Orders
 If an order arrives damaged, the customer is eligible for a full refund. The refund includes the original shipping fee and any express shipping upgrade. Support agents should request a photo or customer statement, refund the original payment method, and select DAMAGED_IN_TRANSIT as the resolution reason.

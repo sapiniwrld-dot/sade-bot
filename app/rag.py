@@ -45,7 +45,7 @@ def is_support_question(question: str) -> bool:
 
 def answer_general_question(question: str) -> dict:
     prompt = f"""
-You are Sean-bot, a friendly conversational personal assistant.
+You are Sade-bot, a friendly conversational personal assistant.
 
 Respond naturally to greetings, statements, questions, and requests.
 Help with everyday information and practical day planning.

@@ -11,7 +11,7 @@ from app.config import settings
 from app.rag import answer_with_sources
 
 app = FastAPI(
-    title="Sean-bot Day & Knowledge Copilot",
+    title="Sade-bot Day & Knowledge Copilot",
     description="Terraform-managed AI assistant running on Azure",
     version="1.0.0",
 )
@@ -35,15 +35,21 @@ class AnswerResponse(BaseModel):
     citations: list[Citation]
 
 
-RATE_LIMIT_REQUESTS = 10
-RATE_LIMIT_WINDOW_SECONDS = 60
 _request_history: dict[str, deque[float]] = defaultdict(deque)
 _rate_limit_lock = Lock()
 
 
 @app.middleware("http")
 async def rate_limit_ask_requests(request: Request, call_next):
-    if request.method != "POST" or request.url.path != "/ask":
+    limit = settings.rate_limit_requests
+    window = settings.rate_limit_window_seconds
+
+    if (
+        limit <= 0
+        or window <= 0
+        or request.method != "POST"
+        or request.url.path != "/ask"
+    ):
         return await call_next(request)
 
     forwarded_for = request.headers.get("x-forwarded-for")
@@ -53,7 +59,7 @@ async def rate_limit_ask_requests(request: Request, call_next):
         else request.client.host if request.client else "unknown"
     )
     now = monotonic()
-    cutoff = now - RATE_LIMIT_WINDOW_SECONDS
+    cutoff = now - window
 
     with _rate_limit_lock:
         history = _request_history[client_ip]
@@ -61,10 +67,10 @@ async def rate_limit_ask_requests(request: Request, call_next):
         while history and history[0] <= cutoff:
             history.popleft()
 
-        if len(history) >= RATE_LIMIT_REQUESTS:
+        if len(history) >= limit:
             retry_after = max(
                 1,
-                int(RATE_LIMIT_WINDOW_SECONDS - (now - history[0])) + 1,
+                int(window - (now - history[0])) + 1,
             )
             return JSONResponse(
                 status_code=429,

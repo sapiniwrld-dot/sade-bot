@@ -1,0 +1,5 @@
+#!/bin/sh
+# Start Sade-bot in the current folder. Link this file into a folder on PATH:
+#   ln -s /path/to/sade-bot/bin/sade-bot ~/.local/bin/sade-bot
+ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" exec "$ROOT/.venv/bin/python" -m app.cli "$@"
